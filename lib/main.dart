@@ -256,16 +256,15 @@ class _QuoteHomePageState extends State<QuoteHomePage> {
                               ),
                               SizedBox(height: 16),
 
-                              // Hashtags
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  _buildHashtag('love'),
-                                  _buildHashtag('love-at-first-sight'),
-                                  _buildHashtag('love'),
-                                ],
-                              ),
+                              // Hashtags (dari API)
+                              if (_currentQuote!.tags.isNotEmpty)
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: _currentQuote!.tags
+                                      .map((t) => _buildHashtag('#$t'))
+                                      .toList(),
+                                ),
                             ],
                           ),
                         )

@@ -5,17 +5,32 @@ import 'package:http/http.dart' as http;
 class Quote {
   final String text;
   final String author;
+  final List<String> tags;
+
 
   Quote({
     required this.text,
     required this.author,
+    required this.tags,
   });
 
   /// Factory constructor untuk membuat Quote dari JSON
   factory Quote.fromJson(Map<String, dynamic> json) {
+    // Normalisasi field dari berbagai kemungkinan API
+    final dynamic rawTags = json['tags'] ?? json['tag'] ?? json['category'] ?? json['categories'];
+    List<String> normalizedTags = [];
+    if (rawTags is List) {
+      normalizedTags = rawTags.map((e) => e.toString()).toList();
+    } else if (rawTags is String) {
+      // Jika string, coba split koma atau gunakan apa adanya
+      final parts = rawTags.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+      normalizedTags = parts.isNotEmpty ? parts : [rawTags];
+    }
+
     return Quote(
       text: json['content'] ?? json['text'] ?? json['quote'] ?? 'No quote available',
       author: json['author'] ?? 'Unknown',
+      tags: normalizedTags,
     );
   }
 
@@ -23,6 +38,7 @@ class Quote {
     return {
       'text': text,
       'author': author,
+      'tags': tags,
     };
   }
 }
@@ -31,7 +47,7 @@ class Quote {
 class QuoteService {
 
   // Satu-satunya endpoint API yang digunakan aplikasi (Quotable)
-  static const String apiUrl = 'https://api.quotable.io/random';
+  static const String apiUrl = 'https://thequoteshub.com/api/random-quote';
 
   /// Mengambil quote random secara asynchronous
   /// Mendemonstrasikan penggunaan Future, async, dan await
@@ -40,7 +56,6 @@ class QuoteService {
       // Simulasi delay untuk mendemonstrasikan async operation
       await Future.delayed(Duration(milliseconds: 500));
 
-      // Hanya gunakan satu API
       final response = await http
           .get(
             Uri.parse(apiUrl),
